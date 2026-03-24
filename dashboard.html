@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - Smart Living</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif}
+
+:root{
+  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --accent-gradient: linear-gradient(45deg,#ff00ff,#4a9df9);
+  --success-gradient: linear-gradient(135deg, #27ae60, #2ecc71);
+  --warning-gradient: linear-gradient(135deg, #f39c12, #f1c40f);
+  --danger-gradient: linear-gradient(135deg, #e74c3c, #c0392b);
+  --text-dark: #2c3e50;
+  --text-light: #7f8c8d;
+  --bg-light: #ffffff;
+  --bg-dark: #1a1a2e;
+  --sidebar-bg: #2c3e50;
+  --shadow: 0 10px 30px rgba(0,0,0,0.1);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body{
+  background:#f5f7fa;
+  overflow-x:hidden;
+}
+
+/* Dashboard Layout */
+.dashboard-container{
+  display:flex;
+  min-height:100vh;
+}
+
+/* Sidebar */
+.sidebar{
+  width:250px;
+  background:var(--sidebar-bg);
+  color:white;
+  position:fixed;
+  height:100vh;
+  overflow-y:auto;
+  z-index:1000;
+  transition:var(--transition);
+}
+
+.sidebar-header{
+  padding:20px;
+  background:rgba(0,0,0,0.2);
+  text-align:center;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-logo{
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  margin-bottom:10px;
+}
+
+.sidebar-title{
+  font-size:18px;
+  font-weight:600;
+}
+
+.user-profile{
+  padding:20px;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+  text-align:center;
+}
+
+.user-avatar{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  margin-bottom:10px;
+  border:3px solid rgba(255,255,255,0.2);
+}
+
+.user-name{
+  font-size:16px;
+  font-weight:600;
+  margin-bottom:5px;
+}
+
+.user-role{
+  font-size:12px;
+  opacity:0.7;
+}
+
+.sidebar-nav{
+  padding:20px 0;
+}
+
+.nav-item{
+  display:block;
+  padding:15px 20px;
+  color:white;
+  text-decoration:none;
+  transition:var(--transition);
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.nav-item:hover{
+  background:rgba(255,255,255,0.1);
+  padding-left:25px;
+}
+
+.nav-item.active{
+  background:var(--accent-gradient);
+}
+
+.nav-item.active::before{
+  content:'';
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:4px;
+  background:white;
+}
+
+.nav-item i{
+  width:20px;
+  text-align:center;
+}
+
+.nav-badge{
+  margin-left:auto;
+  background:#e74c3c;
+  color:white;
+  padding:2px 8px;
+  border-radius:12px;
+  font-size:11px;
+  font-weight:600;
+}
+
+/* Main Content */
+.main-content{
+  flex:1;
+  margin-left:250px;
+  padding:20px;
+  min-height:100vh;
+}
+
+/* Header */
+.dashboard-header{
+  background:white;
+  padding:20px 30px;
+  border-radius:15px;
+  box-shadow:var(--shadow);
+  margin-bottom:30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.mobile-menu-toggle{
+  display:none;
+  background:none;
+  border:none;
+  font-size:24px;
+  color:var(--text-dark);
+  cursor:pointer;
+}
+
+.search-bar{
+  position:relative;
+  width:300px;
+}
+
+.search-bar input{
+  width:100%;
+  padding:10px 15px 10px 40px;
+  border:2px solid #e1e8ed;
+  border-radius:25px;
+  font-size:14px;
+  transition:var(--transition);
+}
+
+.search-bar input:focus{
+  outline:none;
+  border-color:#667eea;
+  box-shadow:0 0 0 3px rgba(102,126,234,0.1);
+}
+
+.search-bar i{
+  position:absolute;
+  left:15px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--text-light);
+}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.notification-btn{
+  position:relative;
+  background:none;
+  border:none;
+  font-size:20px;
+  color:var(--text-dark);
+  cursor:pointer;
+  padding:8px;
+  border-radius:50%;
+  transition:var(--transition);
+}
+
+.notification-btn:hover{
+  background:#f8f9fa;
+}
+
+.notification-badge{
+  position:absolute;
+  top:0;
+  right:0;
+  background:#e74c3c;
+  color:white;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  font-size:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:600;
+}
+
+.header-actions{
+  display:flex;
+  gap:10px;
+}
+
+.btn-header{
+  padding:8px 16px;
+  border:none;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:500;
+  cursor:pointer;
+  transition:var(--transition);
+}
+
+.btn-header.primary{
+  background:var(--accent-gradient);
+  color:white;
+}
+
+.btn-header.secondary{
+  background:#f8f9fa;
+  color:var(--text-dark);
+  border:1px solid #e1e8ed;
+}
+
+.btn-header:hover{
+  transform: translateY(-2px);
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Stats Cards */
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
+  gap:20px;
+  margin-bottom:30px;
+}
+
+.stat-card{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+  transition:var(--transition);
+}
+
+.stat-card:hover{
+  transform: translateY(-5px);
+  box-shadow:0 15px 35px rgba(0,0,0,0.15);
+}
+
+.stat-card::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:4px;
+}
+
+.stat-card.income::before{background:var(--success-gradient)}
+.stat-card.expenses::before{background:var(--danger-gradient)}
+.stat-card.properties::before{background:var(--primary-gradient)}
+.stat-card.tenants::before{background:var(--warning-gradient)}
+
+.stat-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.stat-icon{
+  width:50px;
+  height:50px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  color:white;
+}
+
+.stat-card.income .stat-icon{background:var(--success-gradient)}
+.stat-card.expenses .stat-icon{background:var(--danger-gradient)}
+.stat-card.properties .stat-icon{background:var(--primary-gradient)}
+.stat-card.tenants .stat-icon{background:var(--warning-gradient)}
+
+.stat-value{
+  font-size:32px;
+  font-weight:800;
+  color:var(--text-dark);
+  margin-bottom:5px;
+}
+
+.stat-label{
+  color:var(--text-light);
+  font-size:14px;
+  margin-bottom:10px;
+}
+
+.stat-change{
+  font-size:12px;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 8px;
+  border-radius:20px;
+}
+
+.stat-change.positive{
+  color:#27ae60;
+  background:rgba(39,174,96,0.1);
+}
+
+.stat-change.negative{
+  color:#e74c3c;
+  background:rgba(231,76,60,0.1);
+}
+
+/* Charts Section */
+.charts-row{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:20px;
+  margin-bottom:30px;
+}
+
+.chart-card{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:var(--shadow);
+}
+
+.chart-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.chart-title{
+  font-size:18px;
+  font-weight:600;
+  color:var(--text-dark);
+}
+
+.chart-options{
+  display:flex;
+  gap:10px;
+}
+
+.chart-option{
+  padding:6px 12px;
+  border:1px solid #e1e8ed;
+  background:white;
+  border-radius:6px;
+  font-size:12px;
+  cursor:pointer;
+  transition:var(--transition);
+}
+
+.chart-option:hover,
+.chart-option.active{
+  background:var(--primary-gradient);
+  color:white;
+  border-color:transparent;
+}
+
+.chart-container{
+  height:300px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* Simple Chart Visualization */
+.chart-bars{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-around;
+  height:250px;
+  gap:15px;
+  padding:20px 0;
+}
+
+.chart-bar{
+  flex:1;
+  background:var(--primary-gradient);
+  border-radius:8px 8px 0 0;
+  position:relative;
+  transition:var(--transition);
+  cursor:pointer;
+}
+
+.chart-bar:hover{
+  opacity:0.8;
+  transform: translateY(-5px);
+}
+
+.chart-bar-label{
+  position:absolute;
+  bottom:-25px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:12px;
+  color:var(--text-light);
+  white-space:nowrap;
+}
+
+.chart-bar-value{
+  position:absolute;
+  top:-25px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:12px;
+  font-weight:600;
+  color:var(--text-dark);
+  white-space:nowrap;
+}
+
+/* Recent Activity */
+.activity-card{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:var(--shadow);
+}
+
+.activity-list{
+  max-height:300px;
+  overflow-y:auto;
+}
+
+.activity-item{
+  display:flex;
+  gap:15px;
+  padding:15px 0;
+  border-bottom:1px solid #f0f0f0;
+  transition:var(--transition);
+}
+
+.activity-item:hover{
+  background:#f8f9fa;
+  margin:0 -10px;
+  padding:15px 10px;
+}
+
+.activity-item:last-child{
+  border-bottom:none;
+}
+
+.activity-icon{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  color:white;
+  flex-shrink:0;
+}
+
+.activity-icon.payment{background:var(--success-gradient)}
+.activity-icon.maintenance{background:var(--warning-gradient)}
+.activity-icon.message{background:var(--primary-gradient)}
+.activity-icon.document{background:var(--secondary-gradient)}
+
+.activity-details{
+  flex:1;
+}
+
+.activity-title{
+  font-size:14px;
+  font-weight:600;
+  color:var(--text-dark);
+  margin-bottom:3px;
+}
+
+.activity-desc{
+  font-size:12px;
+  color:var(--text-light);
+  margin-bottom:3px;
+}
+
+.activity-time{
+  font-size:11px;
+  color:var(--text-light);
+}
+
+/* Properties Table */
+.table-card{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:var(--shadow);
+  margin-bottom:30px;
+}
+
+.table-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.search-table{
+  position:relative;
+  width:250px;
+}
+
+.search-table input{
+  width:100%;
+  padding:8px 12px 8px 35px;
+  border:1px solid #e1e8ed;
+  border-radius:8px;
+  font-size:14px;
+}
+
+.search-table i{
+  position:absolute;
+  left:12px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--text-light);
+  font-size:14px;
+}
+
+.data-table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+.data-table th{
+  background:#f8f9fa;
+  padding:12px;
+  text-align:left;
+  font-weight:600;
+  color:var(--text-dark);
+  font-size:14px;
+  border-bottom:2px solid #e1e8ed;
+}
+
+.data-table td{
+  padding:15px 12px;
+  border-bottom:1px solid #f0f0f0;
+  font-size:14px;
+  color:var(--text-dark);
+}
+
+.data-table tr:hover{
+  background:#f8f9fa;
+}
+
+.property-name{
+  font-weight:600;
+  color:var(--text-dark);
+}
+
+.property-address{
+  font-size:12px;
+  color:var(--text-light);
+  margin-top:2px;
+}
+
+.status-badge{
+  display:inline-block;
+  padding:4px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.status-badge.occupied{
+  background:rgba(39,174,96,0.1);
+  color:#27ae60;
+}
+
+.status-badge.vacant{
+  background:rgba(231,76,60,0.1);
+  color:#e74c3c;
+}
+
+.status-badge.maintenance{
+  background:rgba(243,156,18,0.1);
+  color:#f39c12;
+}
+
+.table-actions{
+  display:flex;
+  gap:8px;
+}
+
+.action-btn{
+  width:32px;
+  height:32px;
+  border:1px solid #e1e8ed;
+  background:white;
+  border-radius:6px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:var(--transition);
+  color:var(--text-dark);
+}
+
+.action-btn:hover{
+  background:var(--primary-gradient);
+  color:white;
+  border-color:transparent;
+}
+
+/* Quick Actions */
+.quick-actions{
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:var(--shadow);
+}
+
+.actions-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+  gap:15px;
+}
+
+.action-item{
+  background:linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border:2px solid transparent;
+  border-radius:12px;
+  padding:20px;
+  text-align:center;
+  cursor:pointer;
+  transition:var(--transition);
+}
+
+.action-item:hover{
+  border-color:#667eea;
+  transform: translateY(-3px);
+  box-shadow:0 10px 25px rgba(102,126,234,0.2);
+}
+
+.action-icon{
+  width:50px;
+  height:50px;
+  background:var(--primary-gradient);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 15px;
+  color:white;
+  font-size:24px;
+}
+
+.action-title{
+  font-size:16px;
+  font-weight:600;
+  color:var(--text-dark);
+  margin-bottom:5px;
+}
+
+.action-desc{
+  font-size:12px;
+  color:var(--text-light);
+}
+
+/* Mobile Responsive */
+@media(max-width:1024px){
+  .charts-row{
+    grid-template-columns:1fr;
+  }
+  
+  .search-bar{
+    width:200px;
+  }
+}
+
+@media(max-width:768px){
+  .sidebar{
+    transform:translateX(-100%);
+  }
+  
+  .sidebar.active{
+    transform:translateX(0);
+  }
+  
+  .main-content{
+    margin-left:0;
+    padding:15px;
+  }
+  
+  .mobile-menu-toggle{
+    display:block;
+  }
+  
+  .dashboard-header{
+    flex-direction:column;
+    gap:15px;
+    align-items:stretch;
+  }
+  
+  .header-left{
+    order:2;
+  }
+  
+  .header-right{
+    order:1;
+    justify-content:space-between;
+  }
+  
+  .search-bar{
+    width:100%;
+  }
+  
+  .stats-grid{
+    grid-template-columns:1fr;
+  }
+  
+  .actions-grid{
+    grid-template-columns:1fr;
+  }
+  
+  .data-table{
+    font-size:12px;
+  }
+  
+  .data-table th,
+  .data-table td{
+    padding:10px 8px;
+  }
+  
+  .table-actions{
+    flex-direction:column;
+  }
+}
+
+/* Loading Animation */
+.loading{
+  display:inline-block;
+  width:20px;
+  height:20px;
+  border:3px solid rgba(102,126,234,0.3);
+  border-radius:50%;
+  border-top-color:#667eea;
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+/* Modal */
+.modal{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background:rgba(0,0,0,0.5);
+  z-index:2000;
+  align-items:center;
+  justify-content:center;
+}
+
+.modal.active{
+  display:flex;
+}
+
+.modal-content{
+  background:white;
+  border-radius:15px;
+  padding:30px;
+  max-width:500px;
+  width:90%;
+  max-height:90vh;
+  overflow-y:auto;
+  animation:modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn{
+  from{
+    transform:translateY(-50px);
+    opacity:0;
+  }
+  to{
+    transform:translateY(0);
+    opacity:1;
+  }
+}
+
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.modal-title{
+  font-size:24px;
+  font-weight:600;
+  color:var(--text-dark);
+}
+
+.modal-close{
+  background:none;
+  border:none;
+  font-size:24px;
+  color:var(--text-light);
+  cursor:pointer;
+  padding:5px;
+}
+
+.modal-body{
+  margin-bottom:20px;
+}
+
+.modal-footer{
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+}
+</style>
+</head>
+<body>
+
+<div class="dashboard-container">
+  
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="Smart living logo design.png" class="sidebar-logo" alt="Smart Living">
+      <div class="sidebar-title">Smart Living</div>
+    </div>
+    
+    <div class="user-profile">
+      <img src="https://picsum.photos/seed/user123/60/60" class="user-avatar" alt="User">
+      <div class="user-name">John Doe</div>
+      <div class="user-role">Property Manager</div>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a href="#dashboard" class="nav-item active" onclick="navigateTo('dashboard', this)">
+        <i class="fas fa-th-large"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="#properties" class="nav-item" onclick="navigateTo('properties', this)">
+        <i class="fas fa-home"></i>
+        <span>Properties</span>
+        <span class="nav-badge">12</span>
+      </a>
+      <a href="#tenants" class="nav-item" onclick="navigateTo('tenants', this)">
+        <i class="fas fa-users"></i>
+        <span>Tenants</span>
+        <span class="nav-badge">8</span>
+      </a>
+      <a href="#payments" class="nav-item" onclick="navigateTo('payments', this)">
+        <i class="fas fa-credit-card"></i>
+        <span>Payments</span>
+        <span class="nav-badge">3</span>
+      </a>
+      <a href="#maintenance" class="nav-item" onclick="navigateTo('maintenance', this)">
+        <i class="fas fa-tools"></i>
+        <span>Maintenance</span>
+      </a>
+      <a href="#documents" class="nav-item" onclick="navigateTo('documents', this)">
+        <i class="fas fa-file-alt"></i>
+        <span>Documents</span>
+      </a>
+      <a href="#messages" class="nav-item" onclick="navigateTo('messages', this)">
+        <i class="fas fa-envelope"></i>
+        <span>Messages</span>
+        <span class="nav-badge">5</span>
+      </a>
+      <a href="#analytics" class="nav-item" onclick="navigateTo('analytics', this)">
+        <i class="fas fa-chart-line"></i>
+        <span>Analytics</span>
+      </a>
+      <a href="#settings" class="nav-item" onclick="navigateTo('settings', this)">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
+  </aside>
+  
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- Header -->
+    <header class="dashboard-header">
+      <div class="header-left">
+        <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search properties, tenants...">
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <button class="notification-btn" onclick="showNotifications()">
+          <i class="fas fa-bell"></i>
+          <span class="notification-badge">3</span>
+        </button>
+        
+        <div class="header-actions">
+          <button class="btn-header secondary" onclick="showModal('addProperty')">
+            <i class="fas fa-plus"></i> Add Property
+          </button>
+          <button class="btn-header primary" onclick="showModal('collectRent')">
+            <i class="fas fa-money-bill"></i> Collect Rent
+          </button>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Dashboard Content -->
+    <div id="dashboard-content">
+      
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card income">
+          <div class="stat-header">
+            <div>
+              <div class="stat-value">KES 245,000</div>
+              <div class="stat-label">Monthly Income</div>
+              <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 12.5%
+              </div>
+            </div>
+            <div class="stat-icon">
+              <i class="fas fa-money-bill-wave"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="stat-card expenses">
+          <div class="stat-header">
+            <div>
+              <div class="stat-value">KES 48,500</div>
+              <div class="stat-label">Monthly Expenses</div>
+              <div class="stat-change negative">
+                <i class="fas fa-arrow-up"></i> 8.2%
+              </div>
+            </div>
+            <div class="stat-icon">
+              <i class="fas fa-receipt"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="stat-card properties">
+          <div class="stat-header">
+            <div>
+              <div class="stat-value">12</div>
+              <div class="stat-label">Total Properties</div>
+              <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 2 new
+              </div>
+            </div>
+            <div class="stat-icon">
+              <i class="fas fa-home"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="stat-card tenants">
+          <div class="stat-header">
+            <div>
+              <div class="stat-value">8</div>
+              <div class="stat-label">Active Tenants</div>
+              <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> 95% occupied
+              </div>
+            </div>
+            <div class="stat-icon">
+              <i class="fas fa-users"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Revenue Overview</h3>
+            <div class="chart-options">
+              <button class="chart-option active">Monthly</button>
+              <button class="chart-option">Weekly</button>
+              <button class="chart-option">Daily</button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <div class="chart-bars">
+              <div class="chart-bar" style="height:60%">
+                <span class="chart-bar-value">180K</span>
+                <span class="chart-bar-label">Jan</span>
+              </div>
+              <div class="chart-bar" style="height:75%">
+                <span class="chart-bar-value">225K</span>
+                <span class="chart-bar-label">Feb</span>
+              </div>
+              <div class="chart-bar" style="height:80%">
+                <span class="chart-bar-value">240K</span>
+                <span class="chart-bar-label">Mar</span>
+              </div>
+              <div class="chart-bar" style="height:70%">
+                <span class="chart-bar-value">210K</span>
+                <span class="chart-bar-label">Apr</span>
+              </div>
+              <div class="chart-bar" style="height:85%">
+                <span class="chart-bar-value">255K</span>
+                <span class="chart-bar-label">May</span>
+              </div>
+              <div class="chart-bar" style="height:90%">
+                <span class="chart-bar-value">270K</span>
+                <span class="chart-bar-label">Jun</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Occupancy Rate</h3>
+          </div>
+          <div class="chart-container">
+            <div style="text-align:center">
+              <div style="font-size:48px; font-weight:800; color:var(--text-dark);">95%</div>
+              <div style="color:var(--text-light); margin-bottom:20px;">Current Occupancy</div>
+              <div style="display:flex; justify-content:space-around; margin-top:20px;">
+                <div>
+                  <div style="font-size:24px; font-weight:600; color:#27ae60;">8</div>
+                  <div style="font-size:12px; color:var(--text-light);">Occupied</div>
+                </div>
+                <div>
+                  <div style="font-size:24px; font-weight:600; color:#e74c3c;">1</div>
+                  <div style="font-size:12px; color:var(--text-light);">Vacant</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Recent Activity -->
+      <div class="activity-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Recent Activity</h3>
+          <button class="btn-header secondary">View All</button>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon payment">
+              <i class="fas fa-check"></i>
+            </div>
+            <div class="activity-details">
+              <div class="activity-title">Payment Received</div>
+              <div class="activity-desc">Sarah Williams paid KES 25,000 for Apartment 2B</div>
+              <div class="activity-time">2 hours ago</div>
+            </div>
+          </div>
+          
+          <div class="activity-item">
+            <div class="activity-icon maintenance">
+              <i class="fas fa-tools"></i>
+            </div>
+            <div class="activity-details">
+              <div class="activity-title">Maintenance Request</div>
+              <div class="activity-desc">John Kimani reported plumbing issue in Apartment 1A</div>
+              <div class="activity-time">5 hours ago</div>
+            </div>
+          </div>
+          
+          <div class="activity-item">
+            <div class="activity-icon message">
+              <i class="fas fa-envelope"></i>
+            </div>
+            <div class="activity-details">
+              <div class="activity-title">New Message</div>
+              <div class="activity-desc">Mary Johnson sent a message about lease renewal</div>
+              <div class="activity-time">1 day ago</div>
+            </div>
+          </div>
+          
+          <div class="activity-item">
+            <div class="activity-icon document">
+              <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="activity-details">
+              <div class="activity-title">Document Uploaded</div>
+              <div class="activity-desc">Lease agreement signed for Apartment 3C</div>
+              <div class="activity-time">2 days ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Properties Table -->
+      <div class="table-card">
+        <div class="table-header">
+          <h3 class="chart-title">Properties</h3>
+          <div class="search-table">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search properties..." onkeyup="filterProperties(this.value)">
+          </div>
+        </div>
+        
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Tenant</th>
+              <th>Rent</th>
+              <th>Status</th>
+              <th>Next Payment</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="propertiesTableBody">
+            <tr>
+              <td>
+                <div class="property-name">Apartment 1A</div>
+                <div class="property-address">Westlands, Nairobi</div>
+              </td>
+              <td>John Kimani</td>
+              <td>KES 25,000</td>
+              <td><span class="status-badge occupied">Occupied</span></td>
+              <td>Jan 1, 2024</td>
+              <td>
+                <div class="table-actions">
+                  <button class="action-btn" onclick="viewProperty('1A')">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="action-btn" onclick="editProperty('1A')">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn" onclick="messageTenant('John Kimani')">
+                    <i class="fas fa-envelope"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="property-name">Apartment 2B</div>
+                <div class="property-address">Kilimani, Nairobi</div>
+              </td>
+              <td>Sarah Williams</td>
+              <td>KES 25,000</td>
+              <td><span class="status-badge occupied">Occupied</span></td>
+              <td>Jan 5, 2024</td>
+              <td>
+                <div class="table-actions">
+                  <button class="action-btn" onclick="viewProperty('2B')">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="action-btn" onclick="editProperty('2B')">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn" onclick="messageTenant('Sarah Williams')">
+                    <i class="fas fa-envelope"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="property-name">Apartment 3C</div>
+                <div class="property-address">Lavington, Nairobi</div>
+              </td>
+              <td>Mary Johnson</td>
+              <td>KES 30,000</td>
+              <td><span class="status-badge occupied">Occupied</span></td>
+              <td>Jan 10, 2024</td>
+              <td>
+                <div class="table-actions">
+                  <button class="action-btn" onclick="viewProperty('3C')">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="action-btn" onclick="editProperty('3C')">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn" onclick="messageTenant('Mary Johnson')">
+                    <i class="fas fa-envelope"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="property-name">Apartment 4D</div>
+                <div class="property-address">Kileleshwa, Nairobi</div>
+              </td>
+              <td>-</td>
+              <td>KES 35,000</td>
+              <td><span class="status-badge vacant">Vacant</span></td>
+              <td>-</td>
+              <td>
+                <div class="table-actions">
+                  <button class="action-btn" onclick="viewProperty('4D')">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="action-btn" onclick="editProperty('4D')">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn" onclick="listProperty('4D')">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <div class="chart-header">
+          <h3 class="chart-title">Quick Actions</h3>
+        </div>
+        <div class="actions-grid">
+          <div class="action-item" onclick="showModal('addTenant')">
+            <div class="action-icon">
+              <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="action-title">Add Tenant</div>
+            <div class="action-desc">Register new tenant</div>
+          </div>
+          
+          <div class="action-item" onclick="showModal('sendReminder')">
+            <div class="action-icon">
+              <i class="fas fa-bell"></i>
+            </div>
+            <div class="action-title">Send Reminder</div>
+            <div class="action-desc">Payment notifications</div>
+          </div>
+          
+          <div class="action-item" onclick="showModal('generateReport')">
+            <div class="action-icon">
+              <i class="fas fa-file-pdf"></i>
+            </div>
+            <div class="action-title">Generate Report</div>
+            <div class="action-desc">Financial reports</div>
+          </div>
+          
+          <div class="action-item" onclick="showModal('scheduleMaintenance')">
+            <div class="action-icon">
+              <i class="fas fa-calendar"></i>
+            </div>
+            <div class="action-title">Schedule Maintenance</div>
+            <div class="action-desc">Book repairs</div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modalTitle">Modal Title</h3>
+      <button class="modal-close" onclick="closeModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- Modal content will be inserted here -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn-header secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-header primary" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Global variables
+let currentSection = 'dashboard';
+let modalAction = '';
+
+// Sidebar toggle
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  sidebar.classList.toggle('active');
+}
+
+// Navigation
+function navigateTo(section, element) {
+  // Update active nav item
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  element.classList.add('active');
+  
+  // Update current section
+  currentSection = section;
+  
+  // Here you would typically load different content based on section
+  console.log('Navigating to:', section);
+  
+  // Close mobile sidebar
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('active');
+  }
+}
+
+// Modal functions
+function showModal(action) {
+  modalAction = action;
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  
+  // Set modal content based on action
+  switch(action) {
+    case 'addProperty':
+      modalTitle.textContent = 'Add New Property';
+      modalBody.innerHTML = `
+        <form id="modalForm">
+          <div class="form-group">
+            <label>Property Name</label>
+            <input type="text" class="form-input" placeholder="e.g., Apartment 5A" required>
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <input type="text" class="form-input" placeholder="Full address" required>
+          </div>
+          <div class="form-group">
+            <label>Monthly Rent</label>
+            <input type="number" class="form-input" placeholder="KES 0" required>
+          </div>
+          <div class="form-group">
+            <label>Property Type</label>
+            <select class="form-input">
+              <option>Apartment</option>
+              <option>House</option>
+              <option>Studio</option>
+              <option>Penthouse</option>
+            </select>
+          </div>
+        </form>
+      `;
+      break;
+      
+    case 'collectRent':
+      modalTitle.textContent = 'Collect Rent';
+      modalBody.innerHTML = `
+        <form id="modalForm">
+          <div class="form-group">
+            <label>Select Tenant</label>
+            <select class="form-input">
+              <option>John Kimani - Apartment 1A (KES 25,000)</option>
+              <option>Sarah Williams - Apartment 2B (KES 25,000)</option>
+              <option>Mary Johnson - Apartment 3C (KES 30,000)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select class="form-input">
+              <option>M-Pesa</option>
+              <option>Bank Transfer</option>
+              <option>Cash</option>
+              <option>Cheque</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Amount</label>
+            <input type="number" class="form-input" placeholder="KES 0" required>
+          </div>
+          <div class="form-group">
+            <label>Payment Date</label>
+            <input type="date" class="form-input" required>
+          </div>
+        </form>
+      `;
+      break;
+      
+    case 'addTenant':
+      modalTitle.textContent = 'Add New Tenant';
+      modalBody.innerHTML = `
+        <form id="modalForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" class="form-input" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" class="form-input" placeholder="john@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" class="form-input" placeholder="+254 700 000 000" required>
+          </div>
+          <div class="form-group">
+            <label>ID Number</label>
+            <input type="text" class="form-input" placeholder="12345678" required>
+          </div>
+          <div class="form-group">
+            <label>Assign Property</label>
+            <select class="form-input">
+              <option>Apartment 4D - Vacant</option>
+              <option>Apartment 5A - Vacant</option>
+            </select>
+          </div>
+        </form>
+      `;
+      break;
+      
+    case 'sendReminder':
+      modalTitle.textContent = 'Send Payment Reminder';
+      modalBody.innerHTML = `
+        <form id="modalForm">
+          <div class="form-group">
+            <label>Select Tenants</label>
+            <div style="max-height:200px; overflow-y:auto;">
+              <label style="display:block; margin-bottom:10px;">
+                <input type="checkbox" checked> John Kimani - Apartment 1A
+              </label>
+              <label style="display:block; margin-bottom:10px;">
+                <input type="checkbox" checked> Sarah Williams - Apartment 2B
+              </label>
+              <label style="display:block; margin-bottom:10px;">
+                <input type="checkbox"> Mary Johnson - Apartment 3C
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea class="form-input" rows="4" placeholder="Custom message...">This is a friendly reminder that your rent payment is due soon. Please make arrangements to pay on time to avoid late fees.</textarea>
+          </div>
+          <div class="form-group">
+            <label>Send Via</label>
+            <div>
+              <label style="display:block; margin-bottom:5px;">
+                <input type="checkbox" checked> Email
+              </label>
+              <label style="display:block; margin-bottom:5px;">
+                <input type="checkbox" checked> SMS
+              </label>
+              <label style="display:block;">
+                <input type="checkbox"> In-App Notification
+              </label>
+            </div>
+          </div>
+        </form>
+      `;
+      break;
+      
+    case 'generateReport':
+      modalTitle.textContent = 'Generate Report';
+      modalBody.innerHTML = `
+        <form id="modalForm">
+          <div class="form-group">
+            <label>Report Type</label>
+            <select class="form-input">
+              <option>Financial Summary</option>
+              <option>Payment History</option>
+              <option>Occupancy Report</option>
+              <option>Maintenance Report</option>
+              <option>Tenant Report</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date Range</label>
+            <div style="display:flex; gap:10px;">
+              <input type="date" class="form-input" style="flex:1;" required>
+              <input type="date" class="form-input" style="flex:1;" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Format</label>
+            <select class="form-input">
+              <option>PDF</option>
+              <option>Excel</option>
+              <option>CSV</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Include</label>
+            <div>
+              <label style="display:block; margin-bottom:5px;">
+                <input type="checkbox" checked> Charts and Graphs
+              </label>
+              <label style="display:block; margin-bottom:5px;">
+                <input type="checkbox" checked> Detailed Breakdown
+              </label>
+              <label style="display:block;">
+                <input type="checkbox"> Summary Only
+              </label>
+            </div>
+          </div>
+        </form>
+      `;
+      break;
+      
+    case 'scheduleMaintenance':
+      modalTitle.textContent = 'Schedule Maintenance';
+      modalBody.innerHTML = `
+        <form id="modalForm">
+          <div class="form-group">
+            <label>Property</label>
+            <select class="form-input">
+              <option>Apartment 1A</option>
+              <option>Apartment 2B</option>
+              <option>Apartment 3C</option>
+              <option>Apartment 4D</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Maintenance Type</label>
+            <select class="form-input">
+              <option>Plumbing</option>
+              <option>Electrical</option>
+              <option>HVAC</option>
+              <option>General Repair</option>
+              <option>Pest Control</option>
+              <option>Cleaning</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-input" rows="3" placeholder="Describe the maintenance issue..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select class="form-input">
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Emergency</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Scheduled Date</label>
+            <input type="date" class="form-input" required>
+          </div>
+        </form>
+      `;
+      break;
+      
+    default:
+      modalTitle.textContent = 'Modal';
+      modalBody.innerHTML = '<p>Modal content goes here</p>';
+  }
+  
+  // Add form styles
+  const style = document.createElement('style');
+  style.textContent = `
+    .form-group{
+      margin-bottom:20px;
+    }
+    .form-group label{
+      display:block;
+      margin-bottom:8px;
+      font-weight:600;
+      color:var(--text-dark);
+      font-size:14px;
+    }
+    .form-input{
+      width:100%;
+      padding:10px 12px;
+      border:2px solid #e1e8ed;
+      border-radius:8px;
+      font-size:14px;
+      transition:var(--transition);
+    }
+    .form-input:focus{
+      outline:none;
+      border-color:#667eea;
+      box-shadow:0 0 0 3px rgba(102,126,234,0.1);
+    }
+    textarea.form-input{
+      resize:vertical;
+      min-height:80px;
+    }
+  `;
+  if (!document.querySelector('style[data-modal-form]')) {
+    style.setAttribute('data-modal-form', 'true');
+    document.head.appendChild(style);
+  }
+  
+  modal.classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
+function saveModal() {
+  const form = document.getElementById('modalForm');
+  if (form && form.checkValidity()) {
+    // Simulate saving
+    console.log('Saving modal action:', modalAction);
+    showNotification('Action completed successfully!', 'success');
+    closeModal();
+  } else if (form) {
+    form.reportValidity();
+  }
+}
+
+// Property table functions
+function filterProperties(searchTerm) {
+  const rows = document.querySelectorAll('#propertiesTableBody tr');
+  const term = searchTerm.toLowerCase();
+  
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(term) ? '' : 'none';
+  });
+}
+
+function viewProperty(propertyId) {
+  console.log('Viewing property:', propertyId);
+  showNotification(`Viewing property ${propertyId}`, 'info');
+}
+
+function editProperty(propertyId) {
+  console.log('Editing property:', propertyId);
+  showModal('addProperty'); // Reuse add property modal
+}
+
+function messageTenant(tenantName) {
+  console.log('Messaging tenant:', tenantName);
+  showNotification(`Opening message for ${tenantName}`, 'info');
+}
+
+function listProperty(propertyId) {
+  console.log('Listing property:', propertyId);
+  showNotification(`Listing property ${propertyId} for rent`, 'info');
+}
+
+// Notifications
+function showNotifications() {
+  showNotification('You have 3 new notifications', 'info');
+}
+
+// Notification system
+function showNotification(message, type = 'info') {
+  const notification = document.createElement('div');
+  notification.className = `notification ${type}`;
+  notification.innerHTML = `
+    <div class="notification-content">
+      <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+      <span>${message}</span>
+    </div>
+    <button class="notification-close" onclick="this.parentElement.remove()">
+      <i class="fas fa-times"></i>
+    </button>
+  `;
+  
+  notification.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: ${type === 'success' ? 'linear-gradient(135deg, #27ae60, #2ecc71)' : type === 'error' ? 'linear-gradient(135deg, #e74c3c, #c0392b)' : 'linear-gradient(135deg, #667eea, #764ba2)'};
+    color: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-width: 300px;
+    animation: slideInRight 0.3s ease-out;
+  `;
+  
+  document.body.appendChild(notification);
+  
+  setTimeout(() => {
+    if (notification.parentElement) {
+      notification.style.animation = 'slideOutRight 0.3s ease-out';
+      setTimeout(() => notification.remove(), 300);
+    }
+  }, 5000);
+}
+
+// Chart interactions
+document.querySelectorAll('.chart-option').forEach(option => {
+  option.addEventListener('click', function() {
+    document.querySelectorAll('.chart-option').forEach(opt => opt.classList.remove('active'));
+    this.classList.add('active');
+    console.log('Chart period changed to:', this.textContent);
+  });
+});
+
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+  // Set current date in date inputs
+  const dateInputs = document.querySelectorAll('input[type="date"]');
+  const today = new Date().toISOString().split('T')[0];
+  dateInputs.forEach(input => {
+    if (!input.value) input.value = today;
+  });
+  
+  // Simulate real-time updates
+  setInterval(() => {
+    // Update notification badge randomly
+    const badge = document.querySelector('.notification-badge');
+    if (badge && Math.random() > 0.8) {
+      const current = parseInt(badge.textContent);
+      badge.textContent = current + 1;
+    }
+  }, 30000); // Every 30 seconds
+});
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeModal();
+  }
+});
+
+// Close modal on outside click
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeModal();
+  }
+});
+</script>
+
+</body>
+</html>
